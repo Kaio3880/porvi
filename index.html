@@ -1,72 +1,244 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Por Vi - Loja Virtual</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Por Vi - Loja</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root {
+  --rosa-claro: #f8c8d5;
+  --rosa-escuro: #f16a8c;
+  --branco: #ffffff;
+  --cinza-claro: #f7f7f7;
+}
+body { font-family: 'Arial', sans-serif; background-color: var(--cinza-claro); color: var(--rosa-escuro); padding-top: 70px; }
+.navbar { background-color: var(--rosa-claro); }
+.navbar-brand, .nav-link { color: var(--rosa-escuro) !important; }
+.nav-link:hover { color: var(--branco) !important; }
+.card { border: none; border-radius: 10px; background-color: var(--branco); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.card-title { color: var(--rosa-escuro); font-size: 1.1rem; }
+.add-to-cart { background-color: var(--rosa-escuro); color: var(--branco); border: none; border-radius: 5px; padding: 5px 10px; }
+.add-to-cart:hover { background-color: var(--rosa-claro); }
+footer { background-color: var(--rosa-claro); color: var(--rosa-escuro); padding: 20px 0; text-align: center; }
+.whatsapp-float { position: fixed; width: 60px; height: 60px; bottom: 30px; right: 30px; background-color: #25D366;
+  border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 100; transition: transform 0.2s; }
+.whatsapp-float:hover { transform: scale(1.1); }
+.whatsapp-float img { width: 35px; height: 35px; }
+@media(max-width:768px){ .card-title{ font-size:1rem; } }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Por Vi</h1>
-    <p>Sua loja virtual de confiança</p>
-  </header>
 
-  <nav>
-    <a href="#inicio">Início</a>
-    <a href="#sobre">Sobre Nós</a>
-    <a href="#produtos">Produtos</a>
-    <a href="#promocoes">Promoções</a>
-    <a href="#contato">Contato</a>
-    <a href="#carrinho">🛒 Carrinho (<span id="cart-count">0</span>)</a>
-  </nav>
-
-  <section id="inicio">
-    <h2>Bem-vindo à Por Vi</h2>
-    <p>Explore nossos produtos incríveis com os melhores preços!</p>
-  </section>
-
-  <section id="sobre">
-    <h2>Sobre Nós</h2>
-    <p>A Por Vi nasceu com o propósito de oferecer qualidade, preço justo e um atendimento especial para você.</p>
-  </section>
-
-  <section id="produtos">
-    <h2>Nossos Produtos</h2>
-    <div class="produto">
-      <p>Produto Exemplo 1 - R$ 29,90</p>
-      <button onclick="addToCart('Produto Exemplo 1', 29.9)">Adicionar ao Carrinho</button>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="#">Por Vi</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" href="#" onclick="showSection('home')">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('produtos')">Produtos</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('carrinho')">Carrinho</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('promocoes')">Promoções</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('contato')">Contato</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('sobrenos')">Sobre Nós</a></li>
+      </ul>
     </div>
-    <div class="produto">
-      <p>Produto Exemplo 2 - R$ 49,90</p>
-      <button onclick="addToCart('Produto Exemplo 2', 49.9)">Adicionar ao Carrinho</button>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <!-- Sections -->
+  <div id="home" class="section"></div>
+  <div id="produtos" class="section d-none"></div>
+  <div id="carrinho" class="section d-none">
+    <h1 class="text-center">Carrinho</h1>
+    <div class="table-responsive">
+      <table class="table table-bordered text-center" id="cart-table">
+        <thead class="table-primary"><tr><th>Produto</th><th>Qtd</th><th>Preço Unit.</th><th>Total</th><th>Remover</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><th colspan="3">Total</th><th id="cart-total">R$ 0,00</th><th></th></tr></tfoot>
+      </table>
     </div>
-  </section>
+  </div>
+  <div id="promocoes" class="section d-none"><h1 class="text-center">Promoções</h1><div class="row mt-3" id="promo-row"></div></div>
+  <div id="contato" class="section d-none">
+    <h1 class="text-center">Contato</h1>
+    <form id="contact-form" class="mt-4">
+      <div class="mb-3"><label class="form-label">Nome</label><input type="text" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+      <div class="mb-3"><label class="form-label">Mensagem</label><textarea class="form-control" rows="4" required></textarea></div>
+      <button type="submit" class="btn add-to-cart">Enviar</button>
+    </form>
+    <div id="contact-msg" class="mt-3"></div>
+  </div>
+  <div id="sobrenos" class="section d-none"><h1 class="text-center">Sobre Nós</h1><p class="text-center mt-3">O Por Vi nasceu para oferecer produtos de qualidade com preços justos.</p></div>
+</div>
 
-  <section id="promocoes">
-    <h2>Promoções</h2>
-    <p>Fique de olho nas nossas ofertas exclusivas!</p>
-  </section>
+<!-- Toasts -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+  <div id="cart-toast" class="toast align-items-center text-white" style="background-color:#f16a8c;" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toast-message"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+  <div id="cart-toast-remove" class="toast align-items-center text-white" style="background-color:#f16a8c;" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toast-message-remove"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
 
-  <section id="carrinho">
-    <h2>Seu Carrinho</h2>
-    <ul id="cart-items"></ul>
-    <p>Total: R$ <span id="cart-total">0.00</span></p>
-    <a id="whatsapp-link" href="#" target="_blank">
-      <button>Finalizar Compra no WhatsApp</button>
-    </a>
-  </section>
+<!-- WhatsApp -->
+<a href="https://wa.me/5561993666447" target="_blank" class="whatsapp-float">
+  <img src="img/whatsapp-icon.png" alt="WhatsApp">
+</a>
 
-  <section id="contato">
-    <h2>Fale Conosco</h2>
-    <p>Email: contato@porvi.com.br</p>
-    <p>WhatsApp: (00) 00000-0000</p>
-  </section>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let cart=[];
 
-  <footer>
-    <p>&copy; 2025 Por Vi - Todos os direitos reservados</p>
-  </footer>
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('d-none'));
+  document.getElementById(id).classList.remove('d-none');
+}
 
-  <script src="script.js"></script>
+function createProductCard(id,name,price,images){
+  const card=document.createElement('div');
+  card.className="col-12 col-sm-6 col-md-4 col-lg-3 mb-4";
+  card.innerHTML=`<div class="card">
+    <div id="carousel-${id}" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        ${images.map((img,i)=>`<div class="carousel-item ${i===0?'active':''}"><img src="${img}" class="d-block w-100" alt="${name}"></div>`).join('')}
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${id}" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carousel-${id}" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+    </div>
+    <div class="card-body text-center">
+      <h5 class="card-title">${name}</h5>
+      <p class="card-text">Descrição do ${name}.</p>
+      <p class="card-text fw-bold">R$ ${price.toFixed(2)}</p>
+      <button class="btn add-to-cart" data-name="${name}" data-price="${price}">Adicionar ao Carrinho</button>
+    </div>
+  </div>`;
+  return card;
+}
+
+// ======= Home com 2 produtos =======
+const home = document.getElementById('home'); 
+home.innerHTML = '<h1 class="text-center">Bem-vindo ao Por Vi</h1>';
+const homeRow = document.createElement('div'); 
+homeRow.className = "row mt-4";
+
+// Produto 1
+homeRow.appendChild(createProductCard(
+  1, 
+  "Kit De Papelaria Personalizada -sereia - (luxo) 30 Caixas", 
+  340.90, 
+  ["img/produto 1.webp","img/produto 1-img2.webp","img/produto 1-img3.webp","img/produto 1-img4.webp","img/produto 1-img5.webp"]
+));
+// Produto 2
+homeRow.appendChild(createProductCard(
+  2, 
+  "Kit Personalizado Fazendinha (30 Peças) - Festa Infantil", 
+  210.90, 
+  ["img/produto 2.webp","img/produto 2-img2.webp","img/produto 2-img3.webp","img/produto 2-img4.webp","img/produto 2-img5.webp"]
+));
+
+home.appendChild(homeRow);
+
+// ======= Produtos - 20 produtos editáveis =======
+const produtosElem = document.getElementById('produtos'); 
+produtosElem.innerHTML = '<h1 class="text-center">Produtos</h1>';
+const prodRow = document.createElement('div'); 
+prodRow.className = "row mt-4";
+
+const produtosArray = [];
+for(let i=1;i<=20;i++){
+  produtosArray.push({
+    name:`Produto ${i}`,
+    price: 20 + i*2,
+    images:[
+      `img/produto ${i}.webp`,
+      `img/produto ${i}-img2.webp`,
+      `img/produto ${i}-img3.webp`,
+      `img/produto ${i}-img4.webp`,
+      `img/produto ${i}-img5.webp`
+    ]
+  });
+}
+
+produtosArray.forEach((p,index)=>{
+  prodRow.appendChild(createProductCard(index+1, p.name, p.price, p.images));
+});
+
+produtosElem.appendChild(prodRow);
+
+// ======= Promoções dinâmicas =======
+const promoList=[
+  {name:"Promoção 1",desc:"Descrição da Promoção 1"},
+  {name:"Promoção 2",desc:"Descrição da Promoção 2"},
+  {name:"Promoção 3",desc:"Descrição da Promoção 3"}
+];
+const promoRow=document.getElementById('promo-row');
+promoList.forEach(p=>{
+  const div=document.createElement('div'); 
+  div.className="col-12 col-md-4 mb-3";
+  div.innerHTML=`<div class="card p-3"><h5>${p.name}</h5><p>${p.desc}</p></div>`;
+  promoRow.appendChild(div);
+});
+
+// ======= Carrinho =======
+function updateCart(){
+  const tbody=document.querySelector('#cart-table tbody'); tbody.innerHTML='';
+  let total=0;
+  cart.forEach((item,index)=>{
+    const rowTotal=item.price*item.quantity; total+=rowTotal;
+    tbody.innerHTML+=`<tr>
+      <td>${item.name}</td><td>${item.quantity}</td><td>R$ ${item.price.toFixed(2)}</td><td>R$ ${rowTotal.toFixed(2)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeItem(${index})">X</button></td>
+    </tr>`;
+  });
+  document.getElementById('cart-total').textContent=`R$ ${total.toFixed(2)}`;
+}
+
+function removeItem(index){
+  const removed=cart[index].name;
+  cart.splice(index,1); updateCart();
+  const toastEl=document.getElementById('cart-toast-remove');
+  document.getElementById('toast-message-remove').textContent=`${removed} removido do carrinho!`;
+  new bootstrap.Toast(toastEl).show();
+}
+
+function attachCartButtons(){
+  document.querySelectorAll(".add-to-cart").forEach(btn=>{
+    btn.addEventListener("click", function(){
+      const name=this.getAttribute("data-name");
+      const price=parseFloat(this.getAttribute("data-price"));
+      const exist=cart.find(item=>item.name===name);
+      if(exist){ exist.quantity++; } else { cart.push({name,price,quantity:1}); }
+      updateCart();
+      const toastEl=document.getElementById('cart-toast');
+      document.getElementById('toast-message').textContent=`${name} adicionado ao carrinho!`;
+      new bootstrap.Toast(toastEl).show();
+    });
+  });
+}
+
+attachCartButtons();
+
+// ======= Contato =======
+document.getElementById('contact-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('contact-msg').innerHTML='<div class="alert alert-success">Mensagem enviada com sucesso!</div>';
+  this.reset();
+});
+</script>
 </body>
 </html>
